@@ -118,7 +118,13 @@ router.post('/import', uploadExcel.single('file'), async function (req, res, nex
       let errorsRow = [];
       const element = worksheet.getRow(index);
       let username = element.getCell(1).value;
+      if (username && typeof username === 'object' && username.result) {
+        username = username.result;
+      }
       let email = element.getCell(2).value;
+      if (email && typeof email === 'object' && email.result) {
+        email = email.result;
+      }
 
       if (!username) errorsRow.push("Username is required");
       if (!email) errorsRow.push("Email is required");
@@ -146,7 +152,10 @@ router.post('/import', uploadExcel.single('file'), async function (req, res, nex
           email: email
         }
       });
-      promises.push(mailHandler.sendCredentialsMail(email, username, password));
+      promises.push(
+        new Promise(resolve => setTimeout(resolve, 400 * index))
+          .then(() => mailHandler.sendCredentialsMail(email, username, password))
+      );
     }
 
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
